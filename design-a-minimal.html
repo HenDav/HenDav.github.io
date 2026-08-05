@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hen Davidov</title>
+<style>
+  :root{
+    --ink:#111114;
+    --muted:#585862;
+    --rule:#D8D8D4;
+    --link:#1F3A8F;
+    --paper:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:17px}
+  body{
+    font-family:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+    color:var(--ink);background:var(--paper);
+    line-height:1.65;
+    max-width:41rem;margin:0 auto;
+    padding:4.5rem 1.25rem 5rem;
+  }
+  a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--link)}
+  a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+  /* Title block, set like a paper header */
+  header{text-align:center;margin-bottom:2.75rem}
+  h1{font-size:1.9rem;font-weight:600;letter-spacing:.01em}
+  .affil{margin-top:.4rem;color:var(--muted);font-style:italic}
+  nav{margin-top:.9rem;font-size:.95rem}
+  nav a{margin:0 .1rem}
+  nav span{color:var(--muted);margin:0 .35rem}
+
+  hr{border:0;border-top:1px solid var(--rule);margin:2.5rem 0}
+
+  .portrait{float:right;width:11.5rem;height:auto;margin:.2rem 0 .9rem 1.4rem;border-radius:4px}
+  @media (max-width:480px){
+    .portrait{float:none;display:block;width:13rem;margin:0 auto 1.2rem}
+  }
+
+  h2{
+    font-size:.95rem;font-weight:600;
+    font-variant:small-caps;letter-spacing:.14em;text-transform:lowercase;
+    margin-bottom:1rem;
+  }
+  section + section{margin-top:2.5rem}
+  p + p{margin-top:1rem}
+
+  /* News: date in the margin */
+  .news{list-style:none}
+  .news li{display:grid;grid-template-columns:4.6rem 1fr;gap:1rem;margin-bottom:.55rem}
+  .news time{color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* References: hanging indent, like a bibliography */
+  .refs{list-style:none}
+  .refs li{padding-left:1.5rem;text-indent:-1.5rem;margin-bottom:1rem}
+  .refs .venue{font-style:italic}
+  .refs .me{font-weight:600}
+  .reflinks{white-space:nowrap}
+
+  .sw p{margin-top:.5rem}
+  code{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:.86em;background:#F4F4F1;padding:.12em .4em;border-radius:2px;
+  }
+
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--rule);
+    color:var(--muted);font-size:.92rem;text-align:center}
+
+  @media (max-width:480px){
+    html{font-size:16px}
+    body{padding-top:3rem}
+    .news li{grid-template-columns:3rem 1fr;gap:.7rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Hen Davidov</h1>
+  <p class="affil">DPhil in Statistics, University of Oxford &middot; Rhodes Scholar</p>
+  <nav>
+    <a href="https://scholar.google.com/citations?user=HILrejEAAAAJ">Google Scholar</a><span>&middot;</span>
+    <a href="https://github.com/HenDav">GitHub</a><span>&middot;</span>
+    <a href="https://www.linkedin.com/in/hen-davidov">LinkedIn</a><span>&middot;</span>
+    <a href="hen-davidov-cv.pdf">CV</a><span>&middot;</span>
+    <a href="mailto:hen.davidov@stats.ox.ac.uk">Email</a>
+  </nav>
+</header>
+
+<section id="about">
+  <img class="portrait" src="hen-davidov.jpg" alt="Hen Davidov, sitting in a willow tree above a river">
+  <p>Hen Davidov is a Rhodes Scholar and DPhil student in Statistics at the University of Oxford, where he is advised by Yee Whye Teh, Patrick Rebeschini, and Yarin Gal. He develops efficient methods to intervene in language model generations as they unfold — abstaining, or redirecting to a better continuation the moment a learned value probe signals risk. Hen draws on martingale theory, conformal prediction, and Markov decision processes to design these methods, and uses theoretical analysis to explain empirical method behavior.</p>
+  <p>This value-based intervention line began with dynamic abstention in &ldquo;Knowing When to Quit&rdquo; (ICML 2026), developed during an Applied Scientist internship at Amazon, and continued with &ldquo;Selective Safety Steering via Value-Filtered Decoding&rdquo; (ICML 2026 AI4Good workshop; under review at NeurIPS 2026). Both interventions are implemented in <a href="https://github.com/HenDav/value-steering">value-steer</a>, an open-source vLLM plugin. He is currently working on lower-latency safety steering through Q-function inference. Before Oxford, he completed an MSc at the Technion advised by Yaniv Romano and Ron Kimmel, working on conformal uncertainty quantification — conformalized survival analysis for cancer prognosis (ICLR 2025) and calibrated lower bounds on time-to-unsafe-sampling in LLMs (AISTATS 2026). He was named to Forbes Israel&rsquo;s 30 under 30 in 2025.</p>
+</section>
+
+<hr>
+
+<section id="news">
+  <h2>News</h2>
+  <ul class="news">
+    <li><time>Jun 2026</time><span><a href="https://github.com/HenDav/value-steering">value-steer</a> v0.1.0 released — dynamic abstention and value-filtered decoding as a vLLM plugin.</span></li>
+    <li><time>May 2026</time><span>&ldquo;<a href="https://arxiv.org/abs/2604.18419">Knowing When to Quit</a>&rdquo; accepted to ICML 2026.</span></li>
+    <li><time>May 2026</time><span>&ldquo;<a href="https://arxiv.org/abs/2605.14746">Selective Safety Steering via Value-Filtered Decoding</a>&rdquo; released on arXiv.</span></li>
+    <li><time>Jan 2026</time><span>&ldquo;<a href="https://arxiv.org/abs/2506.13593">Calibrated Predictive Lower Bounds on Time-to-Unsafe-Sampling in LLMs</a>&rdquo; accepted to AISTATS 2026.</span></li>
+    <li><time>Oct 2025</time><span>Began the DPhil at Oxford as a Rhodes Scholar (Class of 2025).</span></li>
+    <li><time>Mar 2025</time><span>Named to <a href="https://forbes.co.il/rankings/2025under30/chen-davidov/">Forbes Israel&rsquo;s 30 under 30</a>.</span></li>
+    <li><time>Jan 2025</time><span>&ldquo;<a href="https://openreview.net/forum?id=JQtuCumAFD">Conformalized Survival Analysis for General Right-Censored Data</a>&rdquo; accepted to ICLR 2025.</span></li>
+  </ul>
+</section>
+
+<hr>
+
+<section id="publications">
+  <h2>Selected Publications</h2>
+  <ul class="refs">
+    <li>B.-S. Einbinder*, <span class="me">H. Davidov</span>*, Y. W. Teh, Y. Gal, Y. Romano. &ldquo;Selective Safety Steering via Value-Filtered Decoding.&rdquo; <span class="venue">ICML 2026 AI4Good workshop; under review, NeurIPS 2026.</span> <span class="reflinks">[<a href="https://arxiv.org/abs/2605.14746">paper</a>] [<a href="https://github.com/bat-sheva/llm_safety">code</a>] [<a href="https://github.com/HenDav/value-steering">vLLM</a>]</span></li>
+    <li><span class="me">H. Davidov</span>, N. Cohen, O. Kalinsky, Y. Fairstein, G. Kushilevitz, R. Yazdi, P. Rebeschini. &ldquo;Knowing When to Quit: A Principled Framework for Dynamic Abstention in LLM Reasoning.&rdquo; <span class="venue">ICML 2026.</span> <span class="reflinks">[<a href="https://arxiv.org/abs/2604.18419">paper</a>] [<a href="https://github.com/HenDav/mid-gen-abs">code</a>] [<a href="https://github.com/HenDav/value-steering">vLLM</a>]</span></li>
+    <li><span class="me">H. Davidov</span>*, S. Feldman*, G. Freidkin, Y. Romano. &ldquo;Calibrated Predictive Lower Bounds on Time-to-Unsafe-Sampling in LLMs.&rdquo; <span class="venue">AISTATS 2026.</span> <span class="reflinks">[<a href="https://arxiv.org/abs/2506.13593">paper</a>]</span></li>
+    <li><span class="me">H. Davidov</span>, S. Feldman, G. Shamai, R. Kimmel, Y. Romano. &ldquo;Conformalized Survival Analysis for General Right-Censored Data.&rdquo; <span class="venue">ICLR 2025.</span> <span class="reflinks">[<a href="https://openreview.net/forum?id=JQtuCumAFD">paper</a>]</span></li>
+  </ul>
+  <p style="color:var(--muted);font-size:.92rem">* equal contribution</p>
+</section>
+
+<hr>
+
+<section id="software" class="sw">
+  <h2>Software</h2>
+  <p><a href="https://github.com/HenDav/value-steering"><strong>value-steer</strong></a> — dynamic abstention and value-filtered decoding as a vLLM plugin, driven by a shared value head. <code>pip install value-steer</code></p>
+</section>
+
+<footer>
+  Hen Davidov &middot; <a href="mailto:hen.davidov@stats.ox.ac.uk">hen.davidov@stats.ox.ac.uk</a>
+</footer>
+
+</body>
+</html>
