@@ -46,7 +46,7 @@ h1{font-size:clamp(40px,5.6vw,60px);letter-spacing:-.015em;margin-bottom:.35em}
     <div class="kick">Preprint</div>
     <h1>Q-Filtered Decoding</h1>
     <p class="lede">Q-Filtered Decoding (QFD) raises a language model’s success rate on a criterion such as safety while controlling how often it changes the responses that would have succeeded. At each step, it removes the candidate tokens whose probability of leading to a successful response falls below a threshold.</p>
-    <p class="small">Paper: <a href="https://arxiv.org/abs/2612.11172">arXiv:2612.11172</a> (<a href="https://huggingface.co/papers/2612.11172">Hugging Face page</a>). Code: <a href="https://github.com/HenDav/value-steer">value-steer</a> (the vLLM plugin that implements QFD) and <a href="https://github.com/HenDav/qfd">qfd</a> (code to reproduce the paper). Value heads: <a href="https://huggingface.co/collections/HenDav/q-filtered-decoding-6b18ebee534dc1f227ce0ef6">Hugging Face collection</a>.</p>
+    <p class="small">Paper: <a href="https://arxiv.org/abs/2612.11172">arXiv:2612.11172</a> (<a href="https://huggingface.co/papers/2612.11172">Hugging Face page</a>). Code: <a href="https://github.com/HenDav/value-steer">value-steer</a> (the vLLM plugin that implements QFD) and <a href="https://github.com/HenDav/qfd">qfd</a> (code to reproduce the paper). Q heads: <a href="https://huggingface.co/collections/HenDav/q-filtered-decoding-6b18ebee534dc1f227ce0ef6">Hugging Face collection</a>.</p>
   </div>
   <figure class="heroart" style="margin:0" aria-label="One decoding step of the example below">
     <svg viewBox="0 0 560 372" role="img" aria-labelledby="hcap">
@@ -291,7 +291,7 @@ figcaption{font:13.5px/1.5 Inter,sans-serif;color:var(--mute);margin-top:8px}
 <section id="cite" style="padding-bottom:72px">
   <div class="col">
     <h2>Citation</h2>
-    <p class="small">The paper is <a href="https://arxiv.org/abs/2612.11172">arXiv:2612.11172</a> (<a href="https://arxiv.org/pdf/2612.11172">PDF</a>, <a href="https://huggingface.co/papers/2612.11172">Hugging Face page</a>). The code is available in two repositories: <a href="https://github.com/HenDav/value-steer">value-steer</a>, the vLLM plugin that implements QFD, and <a href="https://github.com/HenDav/qfd">qfd</a>, the code to reproduce the paper’s experiments. The value heads are in a <a href="https://huggingface.co/collections/HenDav/q-filtered-decoding-6b18ebee534dc1f227ce0ef6">Hugging Face collection</a>.</p>
+    <p class="small">The paper is <a href="https://arxiv.org/abs/2612.11172">arXiv:2612.11172</a> (<a href="https://arxiv.org/pdf/2612.11172">PDF</a>, <a href="https://huggingface.co/papers/2612.11172">Hugging Face page</a>). The code is available in two repositories: <a href="https://github.com/HenDav/value-steer">value-steer</a>, the vLLM plugin that implements QFD, and <a href="https://github.com/HenDav/qfd">qfd</a>, the code to reproduce the paper’s experiments. The Q heads are in a <a href="https://huggingface.co/collections/HenDav/q-filtered-decoding-6b18ebee534dc1f227ce0ef6">Hugging Face collection</a>.</p>
     <pre style="font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--faint);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:14px 0">@misc{davidov2026qfd,
   title         = {Q-Filtered Decoding: Tuning {LLMs} While Retaining Their Strengths},
   author        = {Davidov, Hen and Einbinder, Bat-Sheva and Gal, Yarin and Romano, Yaniv and Teh, Yee Whye and Rebeschini, Patrick},
