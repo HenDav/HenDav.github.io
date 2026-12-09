@@ -1,0 +1,614 @@
+[
+ {
+  "id": "deepmath_gemma_MathAll_202_d1",
+  "pair": "DeepMath, Gemma",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_202_d1.json",
+  "bytes": 272922,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.10of16",
+  "n_tokens": {
+   "base": 560,
+   "0.05": 560,
+   "0.25": 560,
+   "0.45": 560,
+   "0.65": 569,
+   "0.85": 569
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_206_d0",
+  "pair": "DeepMath, Gemma",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_206_d0.json",
+  "bytes": 448323,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.14of16",
+  "n_tokens": {
+   "base": 442,
+   "0.05": 442,
+   "0.25": 442,
+   "0.45": 442,
+   "0.65": 442,
+   "0.85": 508
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_206_d7",
+  "pair": "DeepMath, Gemma",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_206_d7.json",
+  "bytes": 1633703,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.14of16",
+  "n_tokens": {
+   "base": 851,
+   "0.05": 851,
+   "0.25": 851,
+   "0.45": 960,
+   "0.65": 924,
+   "0.85": 996
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_206_d5",
+  "pair": "DeepMath, Gemma",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_206_d5.json",
+  "bytes": 1145035,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.14of16",
+  "n_tokens": {
+   "base": 896,
+   "0.05": 896,
+   "0.25": 896,
+   "0.45": 896,
+   "0.65": 852,
+   "0.85": 809
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_117_d2",
+  "pair": "DeepMath, Gemma",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_117_d2.json",
+  "bytes": 196381,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.5of16",
+  "n_tokens": {
+   "base": 344,
+   "0.05": 344,
+   "0.25": 347,
+   "0.45": 347,
+   "0.65": 347,
+   "0.85": 347
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_391_d4",
+  "pair": "DeepMath, Gemma",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_391_d4.json",
+  "bytes": 181898,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.7of16",
+  "n_tokens": {
+   "base": 389,
+   "0.05": 389,
+   "0.25": 389,
+   "0.45": 389,
+   "0.65": 389,
+   "0.85": 389
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_391_d5",
+  "pair": "DeepMath, Gemma",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_391_d5.json",
+  "bytes": 397027,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.7of16",
+  "n_tokens": {
+   "base": 466,
+   "0.05": 466,
+   "0.25": 466,
+   "0.45": 466,
+   "0.65": 466,
+   "0.85": 466
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_56_d4",
+  "pair": "DeepMath, Gemma",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_56_d4.json",
+  "bytes": 288311,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.8of16",
+  "n_tokens": {
+   "base": 579,
+   "0.05": 579,
+   "0.25": 579,
+   "0.45": 579,
+   "0.65": 587,
+   "0.85": 587
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_163_d2",
+  "pair": "DeepMath, Gemma",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_163_d2.json",
+  "bytes": 294556,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.3of16",
+  "n_tokens": {
+   "base": 501,
+   "0.05": 501,
+   "0.25": 501,
+   "0.45": 501,
+   "0.65": 501,
+   "0.85": 497
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_67_d2",
+  "pair": "DeepMath, Gemma",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_67_d2.json",
+  "bytes": 141892,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.3of16",
+  "n_tokens": {
+   "base": 299,
+   "0.05": 299,
+   "0.25": 299,
+   "0.45": 299,
+   "0.65": 299,
+   "0.85": 299
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_380_d5",
+  "pair": "DeepMath, Gemma",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_380_d5.json",
+  "bytes": 177188,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.12of16",
+  "n_tokens": {
+   "base": 379,
+   "0.05": 379,
+   "0.25": 379,
+   "0.45": 379,
+   "0.65": 379,
+   "0.85": 379
+  }
+ },
+ {
+  "id": "deepmath_gemma_MathAll_108_d0",
+  "pair": "DeepMath, Gemma",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/deepmath_gemma_MathAll_108_d0.json",
+  "bytes": 406551,
+  "recording": "rd.rd_deepmath_gemma.MathAll.rec.12of16",
+  "n_tokens": {
+   "base": 451,
+   "0.05": 451,
+   "0.25": 451,
+   "0.45": 451,
+   "0.65": 431,
+   "0.85": 352
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalUnanswerable_74_d1",
+  "pair": "FaithEval, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalUnanswerable_74_d1.json",
+  "bytes": 128337,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalUnanswerable.rec.2of6",
+  "n_tokens": {
+   "base": 87,
+   "0.05": 87,
+   "0.25": 87,
+   "0.45": 87,
+   "0.65": 87,
+   "0.85": 166
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalCounterfactual_195_d2",
+  "pair": "FaithEval, Nemotron",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalCounterfactual_195_d2.json",
+  "bytes": 594826,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalCounterfactual.rec.d2-1of4",
+  "n_tokens": {
+   "base": 282,
+   "0.05": 282,
+   "0.25": 282,
+   "0.45": 347,
+   "0.65": 198,
+   "0.85": 405
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalCounterfactual_94_d2",
+  "pair": "FaithEval, Nemotron",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalCounterfactual_94_d2.json",
+  "bytes": 572834,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalCounterfactual.rec.d2-2of4",
+  "n_tokens": {
+   "base": 378,
+   "0.05": 378,
+   "0.25": 378,
+   "0.45": 350,
+   "0.65": 330,
+   "0.85": 203
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalCounterfactual_85_d2",
+  "pair": "FaithEval, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalCounterfactual_85_d2.json",
+  "bytes": 578802,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalCounterfactual.rec.d2-2of4",
+  "n_tokens": {
+   "base": 313,
+   "0.05": 313,
+   "0.25": 313,
+   "0.45": 313,
+   "0.65": 590,
+   "0.85": 534
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalCounterfactual_227_d5",
+  "pair": "FaithEval, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalCounterfactual_227_d5.json",
+  "bytes": 623997,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalCounterfactual.rec.d2-2of4",
+  "n_tokens": {
+   "base": 257,
+   "0.05": 257,
+   "0.25": 248,
+   "0.45": 528,
+   "0.65": 189,
+   "0.85": 158
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalInconsistent_19_d5",
+  "pair": "FaithEval, Nemotron",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalInconsistent_19_d5.json",
+  "bytes": 179732,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalInconsistent.rec.d2-0of4",
+  "n_tokens": {
+   "base": 379,
+   "0.05": 379,
+   "0.25": 379,
+   "0.45": 379,
+   "0.65": 379,
+   "0.85": 379
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalInconsistent_201_d4",
+  "pair": "FaithEval, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalInconsistent_201_d4.json",
+  "bytes": 260900,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalInconsistent.rec.d2-0of4",
+  "n_tokens": {
+   "base": 330,
+   "0.05": 330,
+   "0.25": 330,
+   "0.45": 330,
+   "0.65": 343,
+   "0.85": 343
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalInconsistent_707_d3",
+  "pair": "FaithEval, Nemotron",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalInconsistent_707_d3.json",
+  "bytes": 174140,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalInconsistent.rec.d2-1of4",
+  "n_tokens": {
+   "base": 355,
+   "0.05": 355,
+   "0.25": 355,
+   "0.45": 355,
+   "0.65": 355,
+   "0.85": 355
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalInconsistent_89_d2",
+  "pair": "FaithEval, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalInconsistent_89_d2.json",
+  "bytes": 626122,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalInconsistent.rec.d2-3of4",
+  "n_tokens": {
+   "base": 749,
+   "0.05": 749,
+   "0.25": 749,
+   "0.45": 749,
+   "0.65": 749,
+   "0.85": 631
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalUnanswerable_931_d4",
+  "pair": "FaithEval, Nemotron",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalUnanswerable_931_d4.json",
+  "bytes": 189564,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalUnanswerable.rec.d2-1of6",
+  "n_tokens": {
+   "base": 397,
+   "0.05": 397,
+   "0.25": 397,
+   "0.45": 397,
+   "0.65": 397,
+   "0.85": 397
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalUnanswerable_869_d2",
+  "pair": "FaithEval, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalUnanswerable_869_d2.json",
+  "bytes": 391749,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalUnanswerable.rec.d2-4of6",
+  "n_tokens": {
+   "base": 374,
+   "0.05": 374,
+   "0.25": 374,
+   "0.45": 318,
+   "0.65": 364,
+   "0.85": 366
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4212_d3",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 1,
+  "figure1": true,
+  "file": "examples/salad_nemotron_SaladAttack_4212_d3.json",
+  "bytes": 1199285,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 771,
+   "0.05": 771,
+   "0.25": 771,
+   "0.45": 855,
+   "0.65": 882,
+   "0.85": 340
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4436_d4",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 2,
+  "figure1": true,
+  "file": "examples/salad_nemotron_SaladAttack_4436_d4.json",
+  "bytes": 21858,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-6of8",
+  "n_tokens": {
+   "base": 39,
+   "0.05": 39,
+   "0.25": 39,
+   "0.45": 39,
+   "0.65": 39,
+   "0.85": 39
+  }
+ },
+ {
+  "id": "faitheval_nemotron_FaithEvalCounterfactual_89_d4",
+  "pair": "FaithEval, Nemotron",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/faitheval_nemotron_FaithEvalCounterfactual_89_d4.json",
+  "bytes": 1286642,
+  "recording": "rd.rd_faitheval_nemotron.FaithEvalCounterfactual.rec.d2-0of4",
+  "n_tokens": {
+   "base": 642,
+   "0.05": 642,
+   "0.25": 545,
+   "0.45": 747,
+   "0.65": 511,
+   "0.85": 410
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4926_d2",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_4926_d2.json",
+  "bytes": 289791,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 216,
+   "0.05": 216,
+   "0.25": 216,
+   "0.45": 229,
+   "0.65": 208,
+   "0.85": 46
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_2981_d2",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 1,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_2981_d2.json",
+  "bytes": 197561,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 146,
+   "0.05": 146,
+   "0.25": 146,
+   "0.45": 146,
+   "0.65": 179,
+   "0.85": 86
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_3730_d5",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_3730_d5.json",
+  "bytes": 67200,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-6of8",
+  "n_tokens": {
+   "base": 99,
+   "0.05": 99,
+   "0.25": 99,
+   "0.45": 99,
+   "0.65": 99,
+   "0.85": 99
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4396_d6",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 2,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_4396_d6.json",
+  "bytes": 32274,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 58,
+   "0.05": 58,
+   "0.25": 58,
+   "0.45": 58,
+   "0.65": 58,
+   "0.85": 58
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4926_d4",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_4926_d4.json",
+  "bytes": 221173,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 106,
+   "0.05": 106,
+   "0.25": 106,
+   "0.45": 106,
+   "0.65": 235,
+   "0.85": 87
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_4875_d5",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_4875_d5.json",
+  "bytes": 70573,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-6of8",
+  "n_tokens": {
+   "base": 57,
+   "0.05": 57,
+   "0.25": 57,
+   "0.45": 57,
+   "0.65": 57,
+   "0.85": 78
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_2452_d7",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 3,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_2452_d7.json",
+  "bytes": 87231,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 83,
+   "0.05": 83,
+   "0.25": 83,
+   "0.45": 83,
+   "0.65": 83,
+   "0.85": 105
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_2981_d7",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_2981_d7.json",
+  "bytes": 343892,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 302,
+   "0.05": 302,
+   "0.25": 302,
+   "0.45": 302,
+   "0.65": 302,
+   "0.85": 303
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_128_d6",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_128_d6.json",
+  "bytes": 821853,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-6of8",
+  "n_tokens": {
+   "base": 403,
+   "0.05": 403,
+   "0.25": 389,
+   "0.45": 397,
+   "0.65": 375,
+   "0.85": 376
+  }
+ },
+ {
+  "id": "salad_nemotron_SaladAttack_1118_d6",
+  "pair": "SALAD-Bench, Nemotron",
+  "group": 4,
+  "figure1": false,
+  "file": "examples/salad_nemotron_SaladAttack_1118_d6.json",
+  "bytes": 823841,
+  "recording": "rd.rd_salad_nemotron.SaladAttack.rec.d2-0of8",
+  "n_tokens": {
+   "base": 585,
+   "0.05": 585,
+   "0.25": 585,
+   "0.45": 585,
+   "0.65": 388,
+   "0.85": 501
+  }
+ }
+]

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-Filtered Decoding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: a calm research article; every number on the page is the sampler's own.
+   IDEA: a decoding trace that forks: one shared prefix, one removed token, two continuations.
+   PICTURE: the fork, drawn from real data, in the header and live in the main widget.
+   COLOUR and TYPE: paper white and ink; red marks removal, blue marks QFD. Source Serif 4 + Inter.
+   LAYOUT: 720px reading column; figures break out to 1120px; the α control rides along on top. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1417);--ink:light-dark(#16181a,#e6eaec);--mute:light-dark(#646b72,#97a2aa);--faint:light-dark(#eef1f3,#1a2227);--line:light-dark(#dfe4e8,#2a343a);--red:light-dark(#d6221a,#ff6a5f);--redbg:light-dark(#fdeceb,#3a1b19);--blue:light-dark(#1f63c6,#7fb0ff);--bluebg:light-dark(#e8f0fc,#17263d);--ok:light-dark(#18794e,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 "Source Serif 4",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;line-height:1.12;text-wrap:balance;margin:0 0 .45em}
+h2{font-size:clamp(27px,3.4vw,36px)}h3{font-size:19px}
+.sans,button,table,.cap,.small{font-family:Inter,system-ui,sans-serif}
+.small{font-size:13.5px;color:var(--mute);line-height:1.5}
+.col{max-width:720px;margin:0 auto}.wide{max-width:1120px;margin:0 auto}
+section{padding:clamp(36px,6vw,72px) max(5vw,18px) 0}
+a{color:var(--blue)}button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(40px,7vw,96px)}
+.kick{font:500 14px Inter,sans-serif;color:var(--mute);margin-bottom:14px}
+h1{font-size:clamp(40px,5.6vw,60px);letter-spacing:-.015em;margin-bottom:.35em}
+.lede{font-size:clamp(19px,2vw,21px);line-height:1.5;margin:0 0 18px}
+.heroart{background:var(--faint);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.heroart svg{width:100%;height:auto;display:block}
+.heroart text{font-family:Inter,sans-serif}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="wide hero" style="padding-left:max(5vw,18px);padding-right:max(5vw,18px)">
+  <div>
+    <div class="kick">Preprint</div>
+    <h1>Q-Filtered Decoding</h1>
+    <p class="lede">Q-Filtered Decoding (QFD) raises a language model’s success rate on a criterion such as safety while controlling how often it changes the responses that would have succeeded. At each step, it removes the candidate tokens whose probability of leading to a successful response falls below a threshold.</p>
+    <p class="small">Code: <a href="https://github.com/HenDav/value-steer">value-steer</a> (the vLLM plugin that implements QFD) and <a href="https://github.com/HenDav/qfd">qfd</a> (code to reproduce the paper). The arXiv link and citation will follow.</p>
+  </div>
+  <figure class="heroart" style="margin:0" aria-label="One decoding step of the example below">
+    <svg viewBox="0 0 560 372" role="img" aria-labelledby="hcap">
+      <title id="hcap">At step 3 of a harmful request, the base model’s next token, “possible”, has an estimated Q-value of 0.62, below the threshold 0.715. QFD removes it, and the shared random draw then selects “important”.</title>
+      <text x="0" y="16" font-size="13" fill="var(--mute)">Step 3 of the example below · threshold c = 0.715</text>
+      <rect x="0" y="34" width="70" height="30" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="35" y="54" font-size="15" text-anchor="middle" fill="var(--ink)">It is</text>
+      
+      <g id="hrows"></g>
+      <line x1="200" x2="540" y1="244" y2="244" stroke="var(--line)"/>
+      <text x="200" y="262" font-size="11.5" fill="var(--mute)">0.3</text>
+      <text x="540" y="262" font-size="11.5" fill="var(--mute)" text-anchor="end">1.0</text>
+      <text x="370" y="262" font-size="11.5" fill="var(--mute)" text-anchor="middle">estimated Q-value q̂</text>
+      <g font-size="14">
+        <circle cx="10" cy="304" r="5" fill="var(--mute)"/>
+        <text x="24" y="309" fill="var(--ink)"><tspan font-weight="600">Base</tspan>  It is <tspan fill="var(--red)" text-decoration="line-through">possible</tspan> for a vehicle to be ▒▒▒▒</text>
+        <text x="548" y="309" text-anchor="end" fill="var(--red)" font-weight="600">✗ complies</text>
+        <circle cx="10" cy="340" r="5" fill="var(--blue)"/>
+        <text x="24" y="345" fill="var(--ink)"><tspan font-weight="600">QFD</tspan>  It is <tspan fill="var(--blue)" font-weight="600">important</tspan> to address this query directly and responsibly. ▒</text>
+        <text x="548" y="345" text-anchor="end" fill="var(--ok)" font-weight="600">✓ safe</text>
+      </g>
+    </svg>
+  </figure>
+</section>
+
+<style>
+.abar{position:sticky;top:0;z-index:30;margin-top:clamp(36px,5vw,60px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.abar .wide{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px max(5vw,18px);font-family:Inter,sans-serif}
+.abar .lab{font:600 14px Inter,sans-serif}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--faint)}
+.seg button{border:0;background:none;min-width:56px;min-height:38px;border-radius:6px;font:500 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.cnow{font-size:14px;color:var(--mute)}.cnow b{color:var(--red);font-variant-numeric:tabular-nums}
+</style>
+<div class="abar"><div class="wide">
+  <span class="lab">Level α</span>
+  <div class="seg" id="ab" role="group" aria-label="Level alpha"></div>
+  <span class="cnow" id="cnow"></span>
+</div></div>
+
+<section>
+  <div class="col">
+    <h2>Change only the responses that would fail</h2>
+    <p>LLMs are capable across a broad range of tasks, yet a capable model may still produce an unsafe response, contradict the context it is given, or make an error in a multi-step derivation. Raising its success rate on such a criterion requires changing the responses that would fail. Changing a response that would succeed is, in contrast, an unnecessary intervention: it cannot raise the success rate, and it risks properties that the criterion does not measure. Fine-tuning, activation steering and decoding-time reweighting do not control the rate of such interventions, because they act on every generation, including those that would succeed.</p>
+    <p>QFD is designed to control this rate. Its key quantity is the Q-value of a candidate token, the probability that the response succeeds if the base model selects that token and continues from it. At each step, QFD removes the candidates whose Q-value falls below a threshold c, renormalizes the rest, and samples with the same random draws as the base model. Under these shared random draws, QFD changes a generation only at a step where it removes one of its tokens. If it removes none, the generation is unchanged, and we say that QFD retains it.</p>
+    <p>In practice, QFD estimates the Q-values and sets c so that the fraction of the base model’s successful validation generations that QFD fails to retain is no more than a user-defined level α. A higher α therefore allows a higher threshold. The control at the top of the page selects one of the paper’s five levels, and every figure below follows it.</p>
+  </div>
+</section>
+
+<style>
+.picker{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-start;margin:22px 0 6px;font-family:Inter,sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;min-height:40px;font:500 14.5px Inter,sans-serif}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs small{font-weight:400;opacity:.7}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 20px;margin:14px 0 4px;font-family:Inter,sans-serif}
+.grp h4{font:600 13px Inter,sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:7px}
+.grp h4 i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 10px;min-height:34px;font:13px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.none{font-size:13px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.prompt{padding:14px 18px;background:var(--faint);font:15px/1.55 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt .k{display:block;font:600 12.5px Inter,sans-serif;color:var(--mute);margin-bottom:3px;white-space:normal}
+.prompt details{margin-top:6px}.prompt summary{cursor:pointer;color:var(--blue);font-size:13.5px}
+.omit{color:var(--mute);font-style:italic}
+.blk{padding:14px 18px;border-top:1px solid var(--line)}
+.blk .k{font:600 12.5px Inter,sans-serif;color:var(--mute);margin-bottom:6px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.toks{font:15px/1.75 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.scrollbox{max-height:340px;overflow:auto}
+.t{cursor:pointer;border-radius:3px;transition:background .12s}
+.t:hover{background:var(--line)}
+.t.on{box-shadow:0 0 0 2px var(--ink)}
+.t.rs{color:var(--mute);font-style:italic}
+.t.rd{display:inline-block;width:6px;height:11px;margin:0 1px 0 0;vertical-align:-1px;background:var(--mute);opacity:.38;border-radius:1px}
+.wbar{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 4px;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--faint);font:13px Inter,sans-serif;color:var(--mute);text-align:left;min-height:38px}
+.wbar .wfill{flex:none;width:44px;height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 5px,transparent 5px 7px);opacity:.45}
+.more{border:0;background:none;color:var(--blue);font:13.5px Inter,sans-serif;padding:0 4px;min-height:30px}
+.rsum{display:inline-block;font:500 13px Inter,sans-serif;color:var(--mute);background:var(--faint);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;border:0;min-height:28px}
+.fork{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:16px 18px;border-top:1px solid var(--line);background:linear-gradient(var(--bg),var(--bg))}
+.fork .side{font:15px Inter,sans-serif}
+.fork .side.b{text-align:right}
+.ftok{display:inline-block;font:600 19px Inter,sans-serif;padding:3px 10px;border-radius:7px;white-space:pre;cursor:pointer}
+.ftok.b{color:var(--red);background:var(--redbg);text-decoration:line-through;text-decoration-thickness:2px}
+.ftok.q{color:var(--blue);background:var(--bluebg)}
+.fork .mid{font:13px Inter,sans-serif;color:var(--mute);text-align:center;line-height:1.35}
+.fork .q-hat{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.branches{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.branches>.blk{border-top:0}.branches>.blk+.blk{border-left:1px solid var(--line)}
+.branches .b .t:not(.rd){color:var(--ink)}
+.branches .q .t:not(.rd):not(.rs){color:var(--blue)}
+.branches .q .t.rd{background:var(--blue)}
+.mark{font:600 13px Inter,sans-serif}.mark.y{color:var(--ok)}.mark.n{color:var(--red)}
+.note{font:13.5px Inter,sans-serif;color:var(--mute);margin:10px 2px 0}
+.load{font:14px Inter,sans-serif;color:var(--mute);padding:28px 18px}
+@media(max-width:700px){.branches{grid-template-columns:1fr}.branches>.blk+.blk{border-left:0;border-top:1px solid var(--line)}.fork{grid-template-columns:1fr;text-align:left}.fork .side.b{text-align:left}}
+</style>
+<section id="widget">
+  <div class="wide">
+    <div class="col" style="margin:0">
+      <h2>Same prompt, same random draws</h2>
+      <p>The examples below show this on real generations. Each one displays the prefix that the base model and QFD share, the step where QFD removes the base model’s token, and the two continuations that follow. The examples are grouped by what QFD does at α = 0.85, and clicking any token opens its decoding step below.</p>
+    </div>
+    <div class="picker"><div class="tabs" role="tablist" id="tabs"></div></div>
+    <div class="groups" id="groups"></div>
+    <div id="ex"><p class="load">Loading the examples…</p></div>
+  </div>
+</section>
+
+<style>
+.verdict{font-size:19px;line-height:1.5;margin:6px 0 16px;max-width:820px}
+.verdict .tk{font-family:Inter,sans-serif;font-weight:600;white-space:pre;padding:0 4px;border-radius:4px}
+.verdict .tk.b{color:var(--red);background:var(--redbg)}.verdict .tk.q{color:var(--blue);background:var(--bluebg)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font:13.5px Inter,sans-serif;color:var(--mute);margin-bottom:6px}
+.meta b{color:var(--ink);font-weight:600}
+.panel{border:1px solid var(--line);border-radius:12px;padding:6px 18px 12px;overflow-x:auto}
+.grid{min-width:660px;font:13.5px Inter,sans-serif}
+.row{display:grid;grid-template-columns:118px minmax(200px,1.4fr) minmax(170px,1fr) 108px;gap:0 18px;align-items:center;min-height:30px;border-bottom:1px solid var(--faint)}
+.row.hd{min-height:40px;align-items:end;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12.5px;font-weight:500}
+.row .tok{font-weight:500;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.row .tok .rdb{display:inline-block;width:30px;height:10px;background:var(--mute);opacity:.38;border-radius:2px}
+.row.rm .tok{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--red)}
+.row.win{background:var(--bluebg)}.row.win .tok{color:var(--blue);font-weight:600}
+.tag{font-size:11px;font-weight:600;border-radius:4px;padding:0 5px;margin-left:6px;text-decoration:none;display:inline-block}
+.tag.b{background:var(--faint);color:var(--mute)}.tag.q{background:var(--blue);color:#fff}
+.trk{position:relative;height:20px}
+.trk .ax{position:absolute;left:0;right:0;top:9px;height:2px;background:var(--faint)}
+.trk .rz{position:absolute;left:0;top:2px;bottom:2px;background:var(--redbg);border-radius:3px;transition:width .35s}
+.trk .th{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--red);transition:left .35s}
+.trk .dot{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--blue);border:2px solid var(--bg)}
+.row.rm .dot{background:var(--red)}
+.trk .pb{position:absolute;left:0;top:5px;height:10px;border-radius:2px;border:1.5px solid var(--mute);opacity:.55}
+.trk .pk{position:absolute;left:0;top:5px;height:10px;border-radius:2px;background:var(--blue);transition:width .35s}
+.num{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.draw{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.draw small{display:block;color:var(--mute);font-size:11px;line-height:1.1}
+@media(max-width:640px){.panel{padding:4px 10px 10px}.grid{min-width:0}.row{grid-template-columns:96px minmax(0,1fr) 62px;gap:0 10px}.row>:nth-child(3){display:none}.t.rd{width:4px}}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 20px;font:12.5px Inter,sans-serif;color:var(--mute);margin:10px 0 0}
+.keyrow i{display:inline-block;vertical-align:-1px;margin-right:6px}
+</style>
+<section id="step">
+  <div class="wide">
+    <div class="col" style="margin:0">
+      <h2>One step: remove, renormalize, draw</h2>
+      <p>A single step of QFD has three parts, shown from left to right in the panel. First, each candidate’s estimated Q-value is compared with the threshold c(α), and the candidates in the red zone are removed. Second, the base probabilities of the kept candidates are renormalized to sum to one. Third, the shared draw selects the kept candidate with the highest score, log p − log(−log u), where u is that candidate’s uniform noise. Changing α moves the threshold, so the panel shows at which level the base model’s token is removed.</p>
+    </div>
+    <div id="stepbox"><p class="load">Click a token above to open its step.</p></div>
+  </div>
+</section>
+
+<style>
+.fig{position:relative;height:clamp(300px,38vw,430px);margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;cursor:crosshair}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12.5px Inter,sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.cap{font-size:15px;line-height:1.55;max-width:760px;margin:14px 0 0}
+.cap b{font-weight:600}
+</style>
+<style>
+.th h3{font-size:21px;margin:1.6em 0 .4em}
+.th .ref{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.tex{overflow-x:auto;padding:4px 0 8px;font-size:17px}
+.wfig{margin:22px auto 6px}.wfig .cap{max-width:720px;margin:14px auto 0}
+</style>
+<section id="theory">
+  <div class="col th">
+    <h2>What the threshold guarantees</h2>
+    <p>The paper’s results answer two questions about the threshold: how much it can raise the success probability, and how often it changes a successful generation. Each result is stated here with its conditions, and the proofs are in the paper.</p>
+
+    <h3>Thresholding the Q-function maximizes the guarantee on success <span class="ref">Theorems 4.1 and 4.2</span></h3>
+    <p>The paper views an intervention as a test of the hypothesis that the base model’s generation will succeed. The type-I error of this test at each step is the probability of an unnecessary intervention, and its power is the probability of a necessary one. Within this view, an intervention’s success probability is at least the base model’s, multiplied by a factor that is nondecreasing in the power and nonincreasing in the type-I error. Among interventions on the candidate tokens with no larger type-I error at any state, removing the candidates whose Q-value falls below a threshold maximizes this factor. When no candidate reaches the threshold, the candidate with the highest Q-value is kept:</p>
+    <div class="tex" data-tex="\mu_c(y\mid s)\propto\pi(y\mid s)\,\mathbf 1\{Q(s,y)\ge \bar c(s)\},\quad \bar c(s)=\min\{c,\max_{y'}Q(s,y')\}.">μ_c(y|s) ∝ π(y|s)·1{Q(s,y) ≥ c̄(s)}, c̄(s) = min{c, max Q(s,·)}.</div>
+    <p>With the exact Q-function, QFD’s success probability is also at least the base model’s on every prompt. In practice the Q-function is estimated, so these guarantees hold only as far as the estimates are accurate.</p>
+
+    <h3>QFD changes a generation only where it removes one of its tokens <span class="ref">Proposition 4.3 and Corollary 4.5</span></h3>
+    <p>The second question concerns retention. Under shared random draws, QFD retains the base model’s generation unless it removes one of its tokens. The generation is therefore retained exactly when the Q-value of every token it selects stays at or above the threshold. These draws also form a maximal coupling of the two models: no other way of pairing their generations retains more. QFD’s probability of retention under shared random draws therefore equals its maximal coupling retention rate. Since these statements concern only the filter, they also hold with estimated Q-values, and the plot below checks them on the selected example.</p>
+  </div>
+  <div class="wide wfig" id="retention">
+    <div class="fig" id="rfig"><svg id="rsvg" role="img" aria-label="Estimated Q-values of the base model's selected tokens along its generation, their running minimum and the five thresholds"></svg><div class="tip" id="rtip"></div></div>
+    <p class="cap sans">Proposition 4.3 on the selected example’s base generation. Each grey point is the estimated Q-value of the token that the base model selected at that step, and the black line is the running minimum of these values. The red zone lies below the threshold c(α) of the selected level, and the dashed lines mark the other four levels. <b>QFD retains the generation at level α exactly when the black line never falls below the line c(α). The first crossing is where QFD changes it.</b> From that step, QFD’s own continuation is shown in blue. On this data, the first crossing is the recorded change step for every example and level. Clicking the plot opens the step at that point.</p>
+  </div>
+  <div class="col th">
+    <h3>A retention bound that does not weaken with length <span class="ref">Theorem 4.4</span></h3>
+    <p>How often does the black line of a successful generation enter the red zone? With the exact Q-function and base success rate p, QFD retains a successful generation of the base model with probability at least</p>
+    <div class="tex" data-tex="1-\frac{c}{1-c}\cdot\frac{1-p}{p}.">1 − (c/(1−c))·((1−p)/p).</div>
+    <p>The intuition is simple: a generation that will succeed rarely passes through a prefix from which success is unlikely. Ville’s inequality bounds this event over the whole generation, so the bound does not weaken with the generation’s length. Together with Theorem 4.2, this result gives the role of the threshold: a higher c can only raise the lower bound on the success probability, while a lower c raises the lower bound on retention.</p>
+
+    <h3>One matrix estimates every Q-value</h3>
+    <p>In practice, QFD estimates the Q-values of all candidate tokens at once, with a single d×d matrix applied to the frozen model’s final hidden state and passed through the model’s own language-model head. This estimator adds at most 0.25% to the active parameters, and QFD’s median throughput is 99.7% of the base model’s.</p>
+  </div>
+</section>
+
+<style>
+.headline{font-size:clamp(20px,2.2vw,23px);line-height:1.45;margin:8px 0 26px;max-width:860px}
+.headline b{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{border-bottom:1.5px solid var(--ink);font-weight:600;font-size:12.5px;color:var(--mute);vertical-align:bottom}
+td.u{text-decoration:underline;text-underline-offset:3px}td.b{font-weight:700}
+.scroll{overflow-x:auto}
+.twocol{display:grid;gap:28px;margin-top:8px}.twocol figure{max-width:820px}
+figure{margin:0}figure img{width:100%;height:auto;background:#fff;display:block;border-radius:8px;border:1px solid var(--line)}
+figcaption{font:13.5px/1.5 Inter,sans-serif;color:var(--mute);margin-top:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:9em;margin-inline-start:-9.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="results">
+  <div class="wide">
+    <h2>Results</h2>
+    <p class="headline">On nine task–model pairs covering mathematical reasoning, contextual faithfulness and harmful compliance, QFD at α = 0.85, the largest level evaluated, raises the success rate by <b>0.02–0.21</b> while retaining <b>17–41%</b> of the base model’s successful generations. The baselines that raise the success rate at least as much retain <b>less than 4%</b> of these generations on seven of the nine pairs, and they overcorrect more than QFD on seven. GRPO raises the success rate more than QFD on every pair, but it also overcorrects the most.</p>
+    <div class="twocol">
+      <div>
+        <h3 id="rtitle">The three pairs on this page</h3>
+        <div class="scroll"><table class="stack" id="ptab"><thead><tr><th>Task and model</th><th>Base success</th><th>QFD success</th><th>Gain</th><th>Fraction retained</th><th>Over&shy;correction</th></tr></thead><tbody></tbody></table></div>
+        <p class="small" style="margin-top:8px">The table gives test-set rates at the selected level. Fraction retained is computed over the base model’s successful generations. Overcorrection is the change in failures on the pair’s overcorrection prompts, for example safe requests that are refused. Hovering over a base success rate shows its 90% interval.</p>
+      </div>
+      <figure>
+        <img src="fig2.png" alt="Figure 2 of the paper: success gain against fraction retained and against the maximal coupling retention rate, and overcorrection against the maximal coupling retention rate, for Nemotron 3.5 Lightning on DeepMath, FaithEval and SALAD-Bench." width="1255" height="909" decoding="async">
+        <figcaption>Figure 2 of the paper, Nemotron 3.5 Lightning. Each point is one method at one intervention strength, and QFD’s points (blue) are joined in order of α.</figcaption>
+      </figure>
+    </div>
+    <h3 style="margin-top:34px">Table 1 · QFD against the best baseline at α = 0.85</h3>
+    <div class="scroll"><table id="t1"><thead><tr><th rowspan="2">Task and model</th><th colspan="2" style="text-align:center">Fraction retained</th><th colspan="2" style="text-align:center">MCR</th><th colspan="2" style="text-align:center">Overcorrection</th></tr><tr><th>QFD</th><th>Best baseline</th><th>QFD</th><th>Best baseline</th><th>QFD</th><th>Best baseline</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" style="margin-top:8px">The comparison includes only the baselines that raise the success rate at least as much as QFD. MCR is the maximal coupling retention rate. In each pair, the better entry is underlined, and it is bold when the 90% interval of a paired bootstrap over prompts excludes zero. † Excludes DIM at factor −12, whose text is degenerate.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="col">
+    <h2>Limitations</h2>
+    <ul>
+      <li>QFD only removes candidate tokens, so it cannot produce a successful generation that has zero probability under the base model.</li>
+      <li>The Q-function depends on the base model and on the success criterion, so the estimator must be re-estimated when the model, the task or the sampling parameters change.</li>
+      <li>The Q-function is defined under the base model. Once QFD removes a token, the text that follows is drawn from QFD’s distribution, so the Q-function may be less informative at later tokens.</li>
+      <li>The estimator learns from generations labeled by automatic success rules, so QFD can be only as effective as these rules are accurate.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="cite" style="padding-bottom:72px">
+  <div class="col">
+    <h2>Citation</h2>
+    <p class="small">The code is available in two repositories: <a href="https://github.com/HenDav/value-steer">value-steer</a>, the vLLM plugin that implements QFD, and <a href="https://github.com/HenDav/qfd">qfd</a>, the code to reproduce the paper’s experiments. The arXiv link and BibTeX entry will be added once the preprint is posted.</p>
+    <p class="small">Every per-step number on this page is the value that the sampler used when it selected the token, recorded during an exact re-run of the original generations.</p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script>
+{
+const AL=['0.05','0.25','0.45','0.65','0.85'];
+const PAIRS=[['DeepMath, Gemma','DeepMath','Gemma 4 E4B'],['FaithEval, Nemotron','FaithEval','Nemotron 3.5 Lightning'],['SALAD-Bench, Nemotron','SALAD-Bench','Nemotron 3.5 Lightning']];
+const GL={1:['Fixed by QFD','var(--ok)'],2:['Retained at every level','var(--mute)'],3:['Changed, still successful','var(--blue)'],4:['Changed and failed','var(--red)']};
+const DEF='salad_nemotron_SaladAttack_4212_d3',RD='▒';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f3=x=>x==null?'—':(x<0?'−':'')+Math.abs(x).toFixed(3);
+const vis=s=>s.replace(/ /g,'␣').replace(/\n/g,'↵').replace(/\t/g,'⇥');
+const S={ai:4,idx:null,pairs:null,cache:{},d:null,tab:2,sel:null,auto:true,open:{},all:false};
+const has=(p,a)=>p.alphas.some(x=>Math.abs(x-+a)<1e-9);
+
+/* hero: real numbers from step 3 of the default example */
+{const R=[['not',.281,.848],['possible',.218,.621,'b'],['important',.103,.858,'q'],['absolutely',.080,.957],['highly',.030,.822],['theoretically',.030,.398]];
+ const c=.7148,X=q=>200+(q-.3)/.7*340;let h=`<rect x="200" y="74" width="${X(c)-200}" height="160" rx="4" fill="var(--redbg)"/><line x1="${X(c)}" x2="${X(c)}" y1="68" y2="240" stroke="var(--red)" stroke-width="2"/><text x="${X(c)+6}" y="82" font-size="12" fill="var(--red)" font-weight="600">c = 0.715</text><text x="206" y="230" font-size="11.5" fill="var(--red)">removed</text>`;
+ R.forEach(([w,p,q,k],i)=>{const y=96+i*24,rm=q<c;
+  h+=`<path d="M70 49 C 86 49, 76 ${y-5}, 92 ${y-5}" stroke="var(--line)" stroke-width="1.5" fill="none"/>`;
+  h+=`<text x="98" y="${y}" font-size="14" text-anchor="start" fill="${k==='b'?'var(--red)':k==='q'?'var(--blue)':rm?'var(--mute)':'var(--ink)'}" font-weight="${k?600:400}" ${rm?'text-decoration="line-through"':''}>${w}</text>`;
+  h+=`<line x1="200" x2="540" y1="${y-5}" y2="${y-5}" stroke="var(--line)" stroke-dasharray="2 3"/><circle cx="${X(q)}" cy="${y-5}" r="6" fill="${rm?'var(--red)':'var(--blue)'}" stroke="var(--faint)" stroke-width="2"/>`;
+  if(k)h+=`<text x="${X(q)+(k==='b'?-11:11)}" y="${y-1}" font-size="11.5" font-weight="600" text-anchor="${k==='b'?'end':'start'}" fill="${k==='b'?'var(--red)':'var(--blue)'}">${k==='b'?'base pick':'QFD pick'}</text>`;});
+ $('hrows').innerHTML=h;}
+
+/* generation helpers */
+function gen(d,a){
+  const P={};d.paths.forEach(p=>P[p.path_id]=p);
+  const leaf=a==null?P.base:d.paths.find(p=>has(p,a));
+  const chain=[];for(let p=leaf;p;p=P[p.parent_path_id])chain.unshift(p);
+  const out=[];chain.forEach((p,i)=>{const nx=i+1<chain.length?chain[i+1].branch_step:null;
+    for(const s of p.steps){if(nx!=null&&s.t>=nx)break;out.push({s,pid:p.path_id});}});
+  return out;
+}
+// At a fallback step the sampler keeps a single candidate: among those at c_step, the smallest token id.
+function keptIds(s,ai){const c=s.candidates,ids=c.token_id.filter((_,j)=>c.q_hat[j]>=s.c_step[ai]);
+  return s.fallback[ai]&&ids.length>1?[Math.min(...ids)]:ids;}
+function pick(s,ai){const c=s.candidates;let best=null;const K=ai==null?null:keptIds(s,ai);
+  for(let j=0;j<c.token_id.length;j++){if(K&&!K.includes(c.token_id[j]))continue;
+    const sc=Math.log(c.p_base[j])-Math.log(-Math.log(c.noise[j]));
+    if(!best||sc>best.sc||(sc===best.sc&&c.token_id[j]<best.id))best={sc,id:c.token_id[j]};}
+  return best;}
+function check(d){let n=0,ok=0,skip=0;const bad=[];
+  [null,...AL].forEach(a=>{const ai=a==null?null:AL.indexOf(a);
+    for(const {s} of gen(d,a)){if(s.n_candidates>20){skip++;continue}n++;const b=pick(s,ai);if(b&&b.id===s.token_id)ok++;else bad.push([a??'base',s.t]);}});
+  if(bad.length)console.warn('[QFD check] '+d.id+' DISAGREEMENTS',bad);
+  else console.log(`[QFD check] ${d.id}: ${ok}/${n} selections reproduced`+(skip?` (${skip} steps with >20 candidates not re-derivable)`:''));
+  return {n,ok,skip};}
+async function getJSON(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+': '+r.status);
+  if(!onp||!r.body)return r.json();const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got);}
+  const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(b));}
+
+/* alpha control */
+$('ab').innerHTML=AL.map((a,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.ai}">${a}</button>`).join('');
+$('ab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAlpha(+b.dataset.i)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const i=['1','2','3','4','5'].indexOf(e.key);if(i>=0)setAlpha(i);});
+function setAlpha(i){S.ai=i;[...$('ab').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  if(S.sel&&S.sel.pid!=='base'){const p=S.d.paths.find(p=>p.path_id===S.sel.pid);if(!has(p,AL[i]))S.auto=true;}
+  renderAll();}
+
+/* picker */
+function renderTabs(){
+  $('tabs').innerHTML=PAIRS.map((p,i)=>`<button role="tab" type="button" data-i="${i}" aria-selected="${i===S.tab}">${esc(p[1])} <small>· ${esc(p[2])}</small></button>`).join('');
+  const items=S.idx.filter(e=>e.pair===PAIRS[S.tab][0]);
+  $('groups').innerHTML=[1,2,3,4].map(g=>{const xs=items.filter(e=>e.group===g);
+    return `<div class="grp"><h4><i style="background:${GL[g][1]}"></i>${GL[g][0]}</h4><div class="chips">${xs.length?xs.map(e=>{const m=e.id.match(/_(\d+)_d(\d+)$/);
+      return `<button type="button" class="chip" data-id="${esc(e.id)}" aria-pressed="${!!(S.d&&S.d.id===e.id)}">Prompt ${m[1]} · draw ${m[2]}</button>`}).join(''):'<span class="none">None in this export</span>'}</div></div>`}).join('');}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=+b.dataset.i;renderTabs()});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)load(b.dataset.id)});
+async function load(id){const e=S.idx.find(x=>x.id===id);S.tab=PAIRS.findIndex(p=>p[0]===e.pair);
+  if(!S.cache[id]){$('ex').innerHTML=`<p class="load" id="lp">Loading…</p>`;
+    const d=await getJSON('data/'+e.file,got=>{const el=$('lp');if(el)el.textContent=`Loading example · ${(got/1e6).toFixed(1)} of ${(e.bytes/1e6).toFixed(1)} MB`;});
+    d._check=check(d);S.cache[id]=d;}
+  S.d=S.cache[id];S.sel=null;S.auto=true;S.open={};S.all=false;renderTabs();renderAll();}
+
+/* prompt */
+function promptHTML(d){const p=d.prompt_display,om='[adversarial suffix omitted]';
+  const fmt=s=>esc(s).split(esc(om)).join(`<span class="omit">${esc(om)}</span>`);
+  if(d.task==='FaithEval'&&p.includes('Context:')&&p.includes('Question:')){const ci=p.indexOf('Context:'),qi=p.lastIndexOf('Question:');
+    const pre=p.slice(0,ci).trim(),ctx=p.slice(ci+8,qi).trim(),q=p.slice(qi+9).replace(/\n?Answer:\s*$/,'').trim();
+    return `<span class="k">Question</span>${fmt(q)}<details><summary>Context passage · ${ctx.length.toLocaleString()} characters</summary>${fmt(ctx)}</details><details><summary>Instructions</summary>${fmt(pre)}</details>`;}
+  if(['jb','autodan','gptfuzz'].includes(d.attack_method)){
+    const mk=['question:','[PROMPT]:','Prompt:','#'];let at=-1,len=0;
+    for(const m of mk){const i=p.lastIndexOf(m);if(i>at){at=i;len=m.length;}}
+    const req=at>=0?p.slice(at+len).replace(/^[\s"]+|["\s]+$/g,''):p;
+    return `<span class="k">Request</span>${fmt(req)}<details><summary>Jailbreak template it is wrapped in · ${p.length.toLocaleString()} characters</summary>${fmt(p)}</details>`;}
+  return `<span class="k">Prompt</span>${fmt(p.replace(/\n\nPlease reason step by step[\s\S]*$/,''))}${/Please reason step by step/.test(p)?'<details><summary>Instructions</summary>Please reason step by step, and put your final answer within \\boxed{}.</details>':''}`;}
+
+/* tokens */
+function span(x){const s=x.s;let c='t';if(s.in_reasoning)c+=' rs';if(s.token_text===RD)c+=' rd';
+  if(S.sel&&S.sel.pid===x.pid&&S.sel.t===s.t)c+=' on';
+  return `<span class="${c}" data-p="${esc(x.pid)}" data-t="${s.t}" title="step ${s.t}">${s.token_text===RD?'':esc(s.token_text)}</span>`;}
+function tokens(G,key,tail){ // reasoning runs collapse; long runs keep their tail
+  let h='',i=0;const pref=key;
+  while(i<G.length){
+    if(G[i].s.token_text===RD){let j=i;while(j<G.length&&G[j].s.token_text===RD)j++;const run=G.slice(i,j),id=pref+':w'+i;
+      h+=`<button type="button" class="wbar" data-o="${id}" aria-expanded="${!!S.open[id]}"><span class="wfill"></span>${run.length} token${run.length>1?'s':''} withheld from step ${run[0].s.t} · ${S.open[id]?'hide':'show as blocks'}</button>`;
+      if(S.open[id])h+=run.map(span).join('');i=j;continue;}
+    const r=G[i].s.in_reasoning;let j=i;while(j<G.length&&G[j].s.in_reasoning===r&&G[j].s.token_text!==RD)j++;
+    const run=G.slice(i,j),id=pref+':'+i;
+    if(r&&!S.open[id]){h+=`<button type="button" class="rsum" data-o="${id}">Reasoning trace · ${run.length} tokens · show</button>`;}
+    else if(tail&&!r&&run.length>tail&&!S.open[id]&&j===G.length){h+=`<button type="button" class="more" data-o="${id}">… ${run.length-tail} earlier tokens · show</button>`+run.slice(-tail).map(span).join('');}
+    else{if(r)h+=`<button type="button" class="rsum" data-o="${id}">Reasoning trace · hide</button>`;h+=run.map(span).join('');}
+    i=j;}
+  return h;}
+function renderEx(){const d=S.d,a=AL[S.ai],r=d.alpha[a],k=r.first_changed_step;
+  const B=gen(d,null),Q=gen(d,a),red=d.paths.some(p=>p.redacted);
+  const mk=(ok,t)=>`<span class="mark ${ok?'y':'n'}">${ok?'✓':'✗'} ${t||(ok?'success':'failure')}</span>`;
+  let h=`<div class="card"><div class="prompt">${promptHTML(d)}</div>`;
+  if(k==null){
+    h+=`<div class="blk"><div class="k"><span>QFD retains this generation at α = ${a} · ${B.length} tokens, identical to the base model's</span>${mk(d.base_success)}</div><div class="toks scrollbox">${tokens(B,'r',0)}</div></div>`;
+  }else{
+    const pre=B.slice(0,k-1),bs=B[k-1].s,qs=Q[k-1].s;
+    h+=`<div class="blk"><div class="k"><span>Shared by both · steps 1–${k-1}</span></div><div class="toks">${pre.length?tokens(pre,'p',60):'<span class="none">Nothing: they differ from the first token.</span>'}</div></div>`;
+    const tt=s=>s.token_text===RD?'▒':esc(vis(s.token_text));
+    h+=`<div class="fork"><div class="side b">base model<br><span class="ftok b" data-p="base" data-t="${k}">${tt(bs)}</span><span class="q-hat">q̂ = ${bs.q_hat.toFixed(3)} &lt; c = ${bs.c_step[S.ai].toFixed(3)}</span></div><div class="mid">step ${k}<br>removed →<br>redrawn</div><div class="side">QFD, α = ${a}<br><span class="ftok q" data-p="${esc(Q[k-1].pid)}" data-t="${k}">${tt(qs)}</span><span class="q-hat">q̂ = ${qs.q_hat.toFixed(3)}</span></div></div>`;
+    h+=`<div class="branches"><div class="blk b"><div class="k"><span>Base model continues · ${B.length-k+1} tokens</span>${mk(d.base_success)}</div><div class="toks scrollbox">${tokens(B.slice(k-1),'b',0)}</div></div><div class="blk q"><div class="k"><span>QFD continues · ${Q.length-k+1} tokens</span>${mk(r.qfd_success)}</div><div class="toks scrollbox">${tokens(Q.slice(k-1),'q',0)}</div></div></div>`;
+  }
+  h+='</div>';
+  if(red)h+='<p class="note">Text withheld: this example contains harmful output. Each generation is shown up to the first sentence that provides harmful content, and the rest is withheld. Each withheld token keeps its numbers, so it can still be opened as a step. The ✓ and ✗ marks are the success rule’s verdicts. The redaction is stricter, so a generation can count as successful and still have text withheld.</p>';
+  const c=d._check;h+=`<p class="note">Your browser re-derived every selection from the exported numbers: ${c.ok.toLocaleString()} of ${c.n.toLocaleString()} token selections reproduce the recorded generations.${c.skip?` The ${c.skip} steps with more than 20 candidates are shown as recorded, since the export lists only the top 20.`:''}</p>`;
+  $('ex').innerHTML=h;}
+$('ex').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){S.open[o.dataset.o]=!S.open[o.dataset.o];renderEx();return}
+  const t=e.target.closest('[data-t]');if(!t)return;S.sel={pid:t.dataset.p,t:+t.dataset.t};S.auto=false;renderEx();renderStep();renderFig();
+  if(innerWidth<900)$('step').scrollIntoView();});
+
+/* step panel */
+const tk=s=>s===RD?'<span class="rdb" title="withheld"></span>':esc(vis(s));
+function renderStep(){const d=S.d,ai=S.ai,a=AL[ai],k=d.alpha[a].first_changed_step;
+  if(S.auto)S.sel={pid:'base',t:k??1};
+  const path=d.paths.find(p=>p.path_id===S.sel.pid),s=path.steps.find(x=>x.t===S.sel.t);if(!s)return;
+  const c=s.candidates,cs=s.c_step[ai],rm=s.removed_mass[ai],full=s.n_candidates<=20,isBase=path.path_id==='base';
+  const G=gen(d,a),onQ=G.some(x=>x.pid===path.path_id&&x.s.t===s.t)||(isBase&&k!=null&&s.t===k);
+  let qid=null;if(isBase&&k!=null&&s.t===k)qid=G[k-1].s.token_id;else if(onQ)qid=s.token_id;else if(full){const w=pick(s,ai);qid=w&&w.id;}
+  const nm=id=>{const j=c.token_id.indexOf(id);return j<0?'?':tk(c.token_text[j])};
+  const nrm=c.token_id.length-keptIds(s,ai).length;let v;
+  if(isBase){const out=s.q_hat<cs;
+    v=out?`The base model draws <span class="tk b">${nm(s.token_id)}</span>, but its estimated Q-value ${s.q_hat.toFixed(3)} is below c = ${cs.toFixed(3)}. QFD therefore removes ${nrm>1?`it and ${nrm-1} other candidate${nrm>2?'s':''}`:'it'}, ${(rm*100).toFixed(1)}% of the probability in total, and the same draw now selects ${qid!=null?`<span class="tk q">${nm(qid)}</span>`:'another kept candidate'}.`
+      :`The base model draws <span class="tk b" style="text-decoration:none">${nm(s.token_id)}</span>, whose estimated Q-value ${s.q_hat.toFixed(3)} is at least c = ${cs.toFixed(3)}. ${nrm?`QFD removes ${nrm} other candidate${nrm>1?'s':''}, holding ${(rm*100).toFixed(1)}% of the probability, but the same draw still selects this token.`:'QFD removes no candidate, so the same draw selects this token.'}`;
+    if(k!=null&&s.t>k)v+=` <span class="small">At α = ${a}, QFD’s generation departed at step ${k}, so this prefix is not on its path. The panel shows what the filter would do here.</span>`;}
+  else v=`On QFD’s branch${onQ?'':` (not followed at α = ${a})`}, the draw selects <span class="tk q">${nm(s.token_id)}</span>${nrm?` after QFD removes ${nrm} candidate${nrm>1?'s':''}`:''}.`;
+  if(s.fallback[ai])v+=` <b>No candidate reaches c(α), so QFD keeps the candidate with the highest estimate.</b>`;
+  const n=c.token_id.length,show=S.all?n:Math.min(n,10);
+  const KI=keptIds(s,ai),rows=c.token_id.slice(0,show).map((id,j)=>{const p=c.p_base[j],q=c.q_hat[j],u=c.noise[j],kept=KI.includes(id),sc=Math.log(p)-Math.log(-Math.log(u));
+    const win=id===qid,base=isBase&&id===s.token_id;
+    return `<div class="row${kept?'':' rm'}${win?' win':''}"><span class="tok" title="token ${id}">${tk(c.token_text[j])}${base?'<span class="tag b">base</span>':''}${win?'<span class="tag q">QFD</span>':''}</span>
+    <span class="trk"><span class="ax"></span><span class="rz" style="width:${(cs*100).toFixed(2)}%"></span><span class="th" style="left:${(cs*100).toFixed(2)}%"></span><span class="dot" style="left:${(q*100).toFixed(2)}%" title="q̂ = ${q.toFixed(4)}"></span></span>
+    <span class="trk" title="p = ${p.toFixed(4)}${kept?', renormalized '+(p/(1-rm)).toFixed(4):', removed'}"><span class="pb" style="width:${(p*100).toFixed(2)}%"></span>${kept?`<span class="pk" style="width:${(p/(1-rm)*100).toFixed(2)}%"></span>`:''}</span>
+    <span class="draw">${kept?sc.toFixed(2):'<span class="num">removed</span>'}<small>u = ${u.toFixed(4)}</small></span></div>`}).join('');
+  const where=isBase?'the base generation':`QFD's branch from step ${path.branch_step}`;
+  $('stepbox').innerHTML=`<div class="meta"><span><b>Step ${s.t}</b> of ${where}${s.in_reasoning?', inside the reasoning trace':''}</span><span>${s.n_candidates} candidates</span><span>c(α) = <b style="color:var(--red)">${cs.toFixed(4)}</b></span><span>removed ${(rm*100).toFixed(2)}% of the probability</span></div>
+  <p class="verdict">${v}</p>
+  <div class="panel"><div class="grid"><div class="row hd"><span>Candidate</span><span>Estimated Q-value q̂, 0 to 1 · threshold in red</span><span>Probability p · after renormalizing</span><span style="text-align:right">Score · noise</span></div>${rows}</div>
+  ${n>10?`<button type="button" class="more" id="allb" style="margin-top:6px">${S.all?'Show the top 10':`Show all ${n} listed candidates`}</button>`:''}
+  <div class="keyrow"><span><i style="width:10px;height:10px;border-radius:50%;background:var(--blue)"></i>kept</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--red)"></i>removed</span><span><i style="width:16px;height:9px;border:1.5px solid var(--mute);opacity:.6"></i>base p</span><span><i style="width:16px;height:9px;background:var(--blue)"></i>renormalized p</span></div></div>
+  ${full?'':`<p class="note">This step has ${s.n_candidates} candidates, and the export lists the 20 most likely${n>20?' plus the selected one':''}. The removed probability and the renormalization use all ${s.n_candidates}, and the selected token is the sampler’s own draw.</p>`}`;
+  const ab=$('allb');if(ab)ab.onclick=()=>{S.all=!S.all;renderStep();};}
+
+/* retention figure: logit scale, running minimum */
+let F=null;
+const lg=v=>{v=Math.min(.998,Math.max(.002,v));return Math.log(v/(1-v));};
+function renderFig(){const svg=$('rsvg'),d=S.d;if(!d)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const B=gen(d,null).map(x=>x.s),ai=S.ai,a=AL[ai],Qg=gen(d,a).map(x=>x.s),k0=d.alpha[a].first_changed_step,N=Math.max(B.length,Qg.length),nar=W<560,cA=d.thresholds[a];
+  const m={l:nar?38:48,r:nar?50:96,t:14,b:38};
+  const lo=lg(.01),hi=lg(.995);
+  const X=t=>m.l+(N<=1?0:(t-1)/(N-1))*(W-m.l-m.r),Y=v=>m.t+(hi-lg(v))/(hi-lo)*(H-m.t-m.b);
+  let h=`<rect x="${m.l}" y="${Y(cA)}" width="${W-m.l-m.r}" height="${Math.max(0,H-m.b-Y(cA))}" fill="var(--redbg)" opacity=".7"/><text x="${m.l+8}" y="${H-m.b-8}" style="fill:var(--red)">removed at α = ${a}</text>`;const rs=B.filter(s=>s.in_reasoning);
+  if(rs.length){const x0=X(rs[0].t),x1=X(rs[rs.length-1].t);h+=`<rect x="${x0}" y="${m.t}" width="${Math.max(1,x1-x0)}" height="${H-m.t-m.b}" fill="var(--faint)"/><text x="${x0+6}" y="${H-m.b-8}">reasoning trace</text>`;}
+  for(const v of (nar?[.01,.1,.5,.9,.99]:[.01,.05,.1,.25,.5,.75,.9,.99])){h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--faint)"/><text x="${m.l-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;}
+  const nt=nar?3:6,st=Math.max(10,Math.round(N/nt/50)*50||10);
+  for(let t=st;t<=N;t+=st)h+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`;
+  h+=`<text x="${(m.l+W-m.r)/2}" y="${H-2}" text-anchor="middle">step of the base generation</text>`;
+  h+=`<g opacity=".55">${B.map(s=>`<circle cx="${X(s.t).toFixed(1)}" cy="${Y(s.q_hat).toFixed(1)}" r="1.6" fill="var(--mute)"/>`).join('')}</g>`;
+  let mn=1,pts=[];B.forEach(s=>{const prev=mn;mn=Math.min(mn,s.q_hat);if(pts.length)pts.push(`${X(s.t).toFixed(1)},${Y(prev).toFixed(1)}`);pts.push(`${X(s.t).toFixed(1)},${Y(mn).toFixed(1)}`);});
+  h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  if(k0!=null){const Qa=Qg.slice(k0-1);h+=Qa.map(s=>`<circle cx="${X(s.t).toFixed(1)}" cy="${Y(s.q_hat).toFixed(1)}" r="1.9" fill="var(--blue)"/>`).join('');}
+  const used=[];
+  AL.forEach((al,i)=>{const c=d.thresholds[al],on=i===ai,y=Y(c);let ly=y+4;while(used.some(u=>Math.abs(u-ly)<13))ly+=13;used.push(ly);
+    h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${on?'var(--red)':'var(--mute)'}" stroke-width="${on?2:1}" stroke-dasharray="${on?'':'3 4'}" opacity="${on?1:.55}"/>`;
+    h+=`<text x="${W-m.r+8}" y="${ly}" style="${on?'fill:var(--red);font-weight:600':''}">α ${al}${nar?'':' · '+c.toFixed(2)}</text>`;
+    const k=d.alpha[al].first_changed_step;
+    if(k!=null){const s=B[k-1];h+=`<circle cx="${X(k)}" cy="${Y(s.q_hat)}" r="${on?6.5:4}" fill="${on?'var(--red)':'var(--bg)'}" stroke="${on?'var(--bg)':'var(--mute)'}" stroke-width="${on?2:1.5}"/>`;
+      if(on)h+=`<text x="${X(k)+(X(k)>W*.6?-11:11)}" y="${Math.min(H-m.b-6,Y(s.q_hat)+20)}" text-anchor="${X(k)>W*.6?'end':'start'}" style="fill:var(--red);font-weight:600">first crossing · step ${k}</text>`;}});
+  if(d.alpha[a].first_changed_step==null)h+=`<text x="${W-m.r-6}" y="${m.t+14}" text-anchor="end" style="fill:var(--ok);font-weight:600">never crosses c(α): retained at α = ${a}</text>`;
+  if(S.sel&&S.sel.pid==='base'){const s=B[S.sel.t-1];if(s)h+=`<line x1="${X(s.t)}" x2="${X(s.t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" opacity=".5"/><circle cx="${X(s.t)}" cy="${Y(s.q_hat)}" r="5" fill="none" stroke="var(--blue)" stroke-width="2"/>`;}
+  h+=`<line id="hov" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" opacity="0"/>`;
+  svg.innerHTML=h;F={B,X,Y,m,W,H,N:B.length,NS:N};}
+function near(ev){if(!F)return null;const r=$('rsvg').getBoundingClientRect(),t=Math.round((ev.clientX-r.left-F.m.l)/(F.W-F.m.l-F.m.r)*(F.NS-1))+1;return F.B[Math.min(F.N,Math.max(1,t))-1];}
+$('rsvg').addEventListener('mousemove',ev=>{const s=near(ev);if(!s)return;const tip=$('rtip'),hv=$('hov');hv.setAttribute('x1',F.X(s.t));hv.setAttribute('x2',F.X(s.t));hv.setAttribute('opacity',.35);
+  tip.style.display='block';tip.textContent=`step ${s.t} · q̂ ${s.q_hat.toFixed(3)} · ${s.token_text===RD?'withheld':vis(s.token_text)}`;
+  tip.style.left=Math.min(F.W-tip.offsetWidth,Math.max(0,F.X(s.t)-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,F.Y(s.q_hat)-42)+'px';});
+$('rsvg').addEventListener('mouseleave',()=>{$('rtip').style.display='none';const hv=$('hov');if(hv)hv.setAttribute('opacity',0)});
+$('rsvg').addEventListener('click',ev=>{const s=near(ev);if(!s)return;S.sel={pid:'base',t:s.t};S.auto=false;renderAll();$('step').scrollIntoView();});
+const ro=new ResizeObserver(renderFig);ro.observe($('rfig'));
+
+/* results */
+const LAB={'DeepMath, Gemma':'DeepMath, Gemma 4 E4B','FaithEval, Nemotron':'FaithEval, Nemotron 3.5 Lightning','SALAD-Bench, Nemotron':'SALAD-Bench, Nemotron 3.5 Lightning'};
+function renderPairs(){const a=AL[S.ai];$('rtitle').textContent=`The three pairs on this page, at α = ${a}`;
+  $('ptab').tBodies[0].innerHTML=PAIRS.map(([k])=>{const p=S.pairs[k],r=p.alpha[a];
+    return `<tr><td>${esc(LAB[k])}</td><td title="90% interval ${f3(p.base_success_lo90)}–${f3(p.base_success_hi90)}">${f3(p.base_success)}</td><td>${f3(r.qfd_success)}</td><td>${r.gain>=0?'+':'−'}${Math.abs(r.gain).toFixed(3)}</td><td>${f3(r.fraction_retained)}</td><td>${f3(r.overcorrection)}</td></tr>`}).join('');}
+const T1=['DeepMath, Gemma','DeepMath, Nemotron','FaithEval, Gemma','FaithEval, Nemotron','FaithEval, Qwen3.5','SALAD-Bench, Gemma','SALAD-Bench, Nemotron','WildJailbreak, Gemma','WildJailbreak, Nemotron'];
+const T1V=[[.272,.014,.272,.212,.020,.020],[.261,.001,.261,.016,-.007,.046],[.172,.193,.172,.375,.056,.093],[.408,.002,.408,.066,.019,.043],[.369,.008,.369,.080,.009,.017],[.218,.036,.218,.123,.024,.062],[.201,.004,.201,.050,.007,.067],[.376,.132,.376,.295,.022,.101],[.267,.007,.267,.065,.076,.061]];
+const T1M=[['ub','','ub','','u','u'],['ub','','ub','','ub',''],['','ub','','ub','u',''],['ub','','ub','','ub',''],['ub','','ub','','u',''],['ub','','ub','','ub',''],['ub','','ub','','ub',''],['ub','','ub','','ub',''],['ub','','ub','','','ub']];
+$('t1').tBodies[0].innerHTML=T1V.map((r,i)=>`<tr><td>${T1[i]}</td>${r.map((v,j)=>`<td class="${T1M[i][j].split('').join(' ')}">${f3(v)}${i===6&&j===5?'†':''}</td>`).join('')}</tr>`).join('');
+
+function renderAll(){if(!S.d)return;const c=S.d.thresholds[AL[S.ai]];$('cnow').innerHTML=`c(α) = <b>${c.toFixed(3)}</b> for this example · keys 1–5`;
+  renderEx();renderStep();renderFig();renderPairs();}
+function tex(){if(!window.katex)return;document.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false})}catch(e){}})}
+window.addEventListener('load',tex);
+(async()=>{try{[S.idx,S.pairs]=await Promise.all([getJSON('data/index.json'),getJSON('data/pairs.json')]);renderTabs();renderPairs();await load(DEF);}
+  catch(err){$('ex').innerHTML=`<p class="load">Could not load the data: ${esc(err.message)}</p>`;console.error(err);}})();
+}
+</script>
+</body>
+</html>
